@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmolCodeAgent by Bounthong</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-dart.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #333;
+            background: linear-gradient(90deg, #ff6f61, #d4a5a5, #6b5b95, #feb47b); /* Colorful gradient */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        textarea, select, button, input[type="text"], input[type="file"] {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #clear-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #clear-btn:hover {
+            background-color: #c82333;
+        }
+        #new-chat-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #new-chat-btn:hover {
+            background-color: #138496;
+        }
+        #delete-chat-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #delete-chat-btn:hover {
+            background-color: #c82333;
+        }
+        #stop-btn {
+            background-color: #ff8c00;  /* Orange color */
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none;
+        }
+        #stop-btn:hover {
+            background-color: #e07b00;
+        }
+        #copy-response-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none;
+        }
+        #copy-response-btn:hover {
+            background-color: #218838;
+        }
+        #response {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+            min-height: 100px;
+        }
+        .spinner {
+            display: none;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #history {
+            margin-top: 20px;
+        }
+        #history h2 {
+            color: #333;
+        }
+        #history .history-entry {
+            background-color: white;
+            border-radius: 4px;
+        }
+        #history .history-response {
+            white-space: pre-wrap;
+            margin-bottom: 10px;
+        }
+        #history .copy-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #history .copy-btn:hover {
+            background-color: #218838;
+        }
+        #history .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #history .delete-btn:hover {
+            background-color: #c82333;
+        }
+        .chat-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .file-note {
+            font-size: 14px;
+            color: #666;
+            margin-top: -5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>SmolCodeAgent by Bounthong</h1>
+    <div class="chat-controls">
+        <select id="chat-select">
+            <!-- Populated dynamically -->
+        </select>
+        <select id="chat-type">
+            <option value="coding">Coding Chat</option>
+            <option value="general">General Chat</option>
+        </select>
+        <input type="text" id="new-chat-name" placeholder="Enter new chat name">
+        <button type="button" id="new-chat-btn">New Chat</button>
+        <button type="button" id="delete-chat-btn">Delete Chat</button>
+    </div>
+    <form id="code-form" enctype="multipart/form-data">
+        <textarea id="prompt" name="prompt" placeholder="Enter your question..." required></textarea>
+        <input type="file" id="file" name="file">
+        <p class="file-note">Supported files: .txt, .md, .py, .json, .csv, .php (max 1MB)</p>
+        <select id="model" name="model">
+            <option value="qwen2.5:1.5b" selected>Qwen 2.5 1.5B (Local)</option>
+            <option value="deepseek_coder">DeepSeek-Coder (Local)</option>
+            <option value="deepseek_r1_7b">DeepSeek-R1-7B (Local)</option>
+            <option value="deepseek_r1_14b">DeepSeek-R1-14B (Local)</option>
+            <option value="qwen_7b">Qwen-7B (Local)</option>
+            <option value="mistral">Mistral (Local)</option>
+            <option value="deepseek_api">DeepSeek API (V3)</option>
+            <option value="grok_api">Grok API (OpenRouter)</option>
+        </select>
+        <button type="submit">Get Response</button>
+        <button type="button" id="clear-btn">Clear</button>
+    </form>
+    <div id="response">Response will appear here...</div>
+    <button id="copy-response-btn">Copy Response</button>
+    <button id="stop-btn">Stop</button>
+    <div id="spinner" class="spinner"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
